@@ -1,0 +1,6 @@
+{
+  "name": "Golazo",
+  "description": "Juego de gestión futbolística donde creas tu club desde cero, eliges cualquier liga y división, y diriges plantilla, tácticas, finanzas, entrenamientos y partidos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

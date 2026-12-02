@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Golazo</string>
+    <string name="club_creator_title">Fundar Nuevo Club</string>
+    <string name="sign_in_google">Iniciar sesión con Google</string>
+</resources>

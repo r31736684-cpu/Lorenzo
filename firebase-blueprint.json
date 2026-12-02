@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "CareerSave": {
+      "title": "CareerSave",
+      "description": "Complete club career save containing club identity, league/division placement, squad, standings, fixtures, transfer market, alerts, and financial ledger.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "clubName": {
+          "type": "string",
+          "description": "Custom club name (2 to 32 characters)"
+        },
+        "clubShortName": {
+          "type": "string",
+          "description": "2 to 4 letter club abbreviation"
+        },
+        "city": {
+          "type": "string",
+          "description": "Club home city"
+        },
+        "stadiumName": {
+          "type": "string",
+          "description": "Custom stadium name"
+        },
+        "primaryColorHex": {
+          "type": "integer",
+          "description": "Primary club color ARGB integer"
+        },
+        "secondaryColorHex": {
+          "type": "integer",
+          "description": "Secondary club color ARGB integer"
+        },
+        "crestShape": {
+          "type": "string",
+          "enum": ["SHIELD", "CIRCLE", "DIAMOND", "CROWN"]
+        },
+        "crestIcon": {
+          "type": "string",
+          "enum": ["STAR", "LION", "EAGLE", "BOLT", "BALL", "TOWER"]
+        },
+        "countryId": {
+          "type": "string"
+        },
+        "countryName": {
+          "type": "string"
+        },
+        "leagueId": {
+          "type": "string"
+        },
+        "leagueName": {
+          "type": "string"
+        },
+        "divisionTier": {
+          "type": "integer"
+        },
+        "seasonNumber": {
+          "type": "integer"
+        },
+        "currentMatchday": {
+          "type": "integer"
+        },
+        "totalMatchdays": {
+          "type": "integer"
+        },
+        "budget": {
+          "type": "integer"
+        },
+        "weeklyWages": {
+          "type": "integer"
+        },
+        "sponsorName": {
+          "type": "string"
+        },
+        "sponsorWeeklyIncome": {
+          "type": "integer"
+        },
+        "boardConfidence": {
+          "type": "integer"
+        },
+        "squadMorale": {
+          "type": "integer"
+        },
+        "fanSupport": {
+          "type": "integer"
+        },
+        "stadiumLevel": {
+          "type": "integer"
+        },
+        "trainingLevel": {
+          "type": "integer"
+        },
+        "academyLevel": {
+          "type": "integer"
+        },
+        "formation": {
+          "type": "string"
+        },
+        "mentality": {
+          "type": "string",
+          "enum": ["DEFENSIVE", "BALANCED", "ATTACKING", "HIGH_PRESS"]
+        },
+        "passingStyle": {
+          "type": "string",
+          "enum": ["SHORT", "MIXED", "DIRECT"]
+        },
+        "trainingFocus": {
+          "type": "string",
+          "enum": ["FITNESS", "DEFENSE", "ATTACK", "TACTICS", "REST"]
+        },
+        "lastMatchSummary": {
+          "type": "string"
+        },
+        "squad": {
+          "type": "array",
+          "description": "Bounded list of club squad player maps (1 to 30)"
+        },
+        "standings": {
+          "type": "array",
+          "description": "Bounded list of division standings maps (2 to 16)"
+        },
+        "fixtures": {
+          "type": "array",
+          "description": "Bounded list of season fixture maps (2 to 120)"
+        },
+        "marketPlayers": {
+          "type": "array",
+          "description": "Bounded list of available transfer market player maps (0 to 20)"
+        },
+        "alerts": {
+          "type": "array",
+          "description": "Bounded list of manager attention alerts (0 to 16)"
+        },
+        "transactions": {
+          "type": "array",
+          "description": "Bounded list of financial ledger entries (0 to 20)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "clubName",
+        "clubShortName",
+        "city",
+        "stadiumName",
+        "primaryColorHex",
+        "secondaryColorHex",
+        "crestShape",
+        "crestIcon",
+        "countryId",
+        "countryName",
+        "leagueId",
+        "leagueName",
+        "divisionTier",
+        "seasonNumber",
+        "currentMatchday",
+        "totalMatchdays",
+        "budget",
+        "weeklyWages",
+        "sponsorName",
+        "sponsorWeeklyIncome",
+        "boardConfidence",
+        "squadMorale",
+        "fanSupport",
+        "stadiumLevel",
+        "trainingLevel",
+        "academyLevel",
+        "formation",
+        "mentality",
+        "passingStyle",
+        "trainingFocus",
+        "lastMatchSummary",
+        "squad",
+        "standings",
+        "fixtures",
+        "marketPlayers",
+        "alerts",
+        "transactions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/careers/{careerId}": {
+      "schema": {
+        "$ref": "#/entities/CareerSave"
+      },
+      "description": "User-owned football club manager career saves"
+    }
+  }
+}

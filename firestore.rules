@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidClubIdentity(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 32 &&
+        data.clubShortName is string && data.clubShortName.size() >= 2 && data.clubShortName.size() <= 4 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 32 &&
+        data.stadiumName is string && data.stadiumName.size() >= 2 && data.stadiumName.size() <= 40 &&
+        data.primaryColorHex is int &&
+        data.secondaryColorHex is int &&
+        data.crestShape in ['SHIELD', 'CIRCLE', 'DIAMOND', 'CROWN'] &&
+        data.crestIcon in ['STAR', 'LION', 'EAGLE', 'BOLT', 'BALL', 'TOWER'];
+    }
+
+    function isValidClubLeagueAndStats(data) {
+      return data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 16 &&
+        data.countryName is string && data.countryName.size() >= 1 && data.countryName.size() <= 40 &&
+        data.leagueId is string && data.leagueId.size() >= 1 && data.leagueId.size() <= 24 &&
+        data.leagueName is string && data.leagueName.size() >= 1 && data.leagueName.size() <= 50 &&
+        data.divisionTier is int && data.divisionTier >= 1 && data.divisionTier <= 5 &&
+        data.seasonNumber is int && data.seasonNumber >= 1 && data.seasonNumber <= 999 &&
+        data.currentMatchday is int && data.currentMatchday >= 1 && data.currentMatchday <= 40 &&
+        data.totalMatchdays is int && data.totalMatchdays >= 2 && data.totalMatchdays <= 38;
+    }
+
+    function isValidClubFinancesAndTactics(data) {
+      return data.budget is int && data.budget >= -100000000 && data.budget <= 2000000000 &&
+        data.weeklyWages is int && data.weeklyWages >= 0 && data.weeklyWages <= 100000000 &&
+        data.sponsorName is string && data.sponsorName.size() >= 1 && data.sponsorName.size() <= 40 &&
+        data.sponsorWeeklyIncome is int && data.sponsorWeeklyIncome >= 0 && data.sponsorWeeklyIncome <= 50000000 &&
+        data.boardConfidence is int && data.boardConfidence >= 0 && data.boardConfidence <= 100 &&
+        data.squadMorale is int && data.squadMorale >= 0 && data.squadMorale <= 100 &&
+        data.fanSupport is int && data.fanSupport >= 0 && data.fanSupport <= 100 &&
+        data.stadiumLevel is int && data.stadiumLevel >= 1 && data.stadiumLevel <= 5 &&
+        data.trainingLevel is int && data.trainingLevel >= 1 && data.trainingLevel <= 5 &&
+        data.academyLevel is int && data.academyLevel >= 1 && data.academyLevel <= 5;
+    }
+
+    function isValidClubStrategyAndLists(data) {
+      return data.formation is string && data.formation in ['4-3-3', '4-4-2', '3-5-2', '4-2-3-1', '5-3-2'] &&
+        data.mentality in ['DEFENSIVE', 'BALANCED', 'ATTACKING', 'HIGH_PRESS'] &&
+        data.passingStyle in ['SHORT', 'MIXED', 'DIRECT'] &&
+        data.trainingFocus in ['FITNESS', 'DEFENSE', 'ATTACK', 'TACTICS', 'REST'] &&
+        data.lastMatchSummary is string && data.lastMatchSummary.size() <= 180 &&
+        data.squad is list && data.squad.size() >= 1 && data.squad.size() <= 30 && data.squad[0] is map &&
+        data.standings is list && data.standings.size() >= 2 && data.standings.size() <= 16 && data.standings[0] is map &&
+        data.fixtures is list && data.fixtures.size() >= 2 && data.fixtures.size() <= 120 && data.fixtures[0] is map &&
+        data.marketPlayers is list && data.marketPlayers.size() <= 20 && (data.marketPlayers.size() == 0 || data.marketPlayers[0] is map) &&
+        data.alerts is list && data.alerts.size() <= 16 && (data.alerts.size() == 0 || data.alerts[0] is map) &&
+        data.transactions is list && data.transactions.size() <= 20 && (data.transactions.size() == 0 || data.transactions[0] is map);
+    }
+
+    function isValidCareerSave(data, userId) {
+      return isValidClubIdentity(data, userId) &&
+        isValidClubLeagueAndStats(data) &&
+        isValidClubFinancesAndTactics(data) &&
+        isValidClubStrategyAndLists(data);
+    }
+
+    match /users/{userId}/careers/{careerId} {
+      allow get: if isOwner(userId) && isValidId(careerId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(careerId) &&
+        incoming().keys().hasAll([
+          'userId', 'clubName', 'clubShortName', 'city', 'stadiumName',
+          'primaryColorHex', 'secondaryColorHex', 'crestShape', 'crestIcon',
+          'countryId', 'countryName', 'leagueId', 'leagueName', 'divisionTier',
+          'seasonNumber', 'currentMatchday', 'totalMatchdays', 'budget',
+          'weeklyWages', 'sponsorName', 'sponsorWeeklyIncome', 'boardConfidence',
+          'squadMorale', 'fanSupport', 'stadiumLevel', 'trainingLevel', 'academyLevel',
+          'formation', 'mentality', 'passingStyle', 'trainingFocus', 'lastMatchSummary',
+          'squad', 'standings', 'fixtures', 'marketPlayers', 'alerts', 'transactions',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'clubName', 'clubShortName', 'city', 'stadiumName',
+          'primaryColorHex', 'secondaryColorHex', 'crestShape', 'crestIcon',
+          'countryId', 'countryName', 'leagueId', 'leagueName', 'divisionTier',
+          'seasonNumber', 'currentMatchday', 'totalMatchdays', 'budget',
+          'weeklyWages', 'sponsorName', 'sponsorWeeklyIncome', 'boardConfidence',
+          'squadMorale', 'fanSupport', 'stadiumLevel', 'trainingLevel', 'academyLevel',
+          'formation', 'mentality', 'passingStyle', 'trainingFocus', 'lastMatchSummary',
+          'squad', 'standings', 'fixtures', 'marketPlayers', 'alerts', 'transactions',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidCareerSave(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(careerId) &&
+        isValidCareerSave(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'clubName', 'clubShortName', 'city', 'stadiumName',
+          'primaryColorHex', 'secondaryColorHex', 'crestShape', 'crestIcon',
+          'countryId', 'countryName', 'leagueId', 'leagueName', 'divisionTier',
+          'seasonNumber', 'currentMatchday', 'totalMatchdays', 'budget',
+          'weeklyWages', 'sponsorName', 'sponsorWeeklyIncome', 'boardConfidence',
+          'squadMorale', 'fanSupport', 'stadiumLevel', 'trainingLevel', 'academyLevel',
+          'formation', 'mentality', 'passingStyle', 'trainingFocus', 'lastMatchSummary',
+          'squad', 'standings', 'fixtures', 'marketPlayers', 'alerts', 'transactions',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(careerId);
+    }
+  }
+}
